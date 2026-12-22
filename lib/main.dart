@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:get/get.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'app/core/config/env.dart';
+import 'app/core/theme/app_theme.dart';
+import 'app/data/services/auth_service.dart';
+import 'app/data/services/google_auth_service.dart';
+import 'app/data/services/storage_service.dart';
+import 'app/routes/app_pages.dart';
+import 'app/routes/app_routes.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID');
+
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    publishableKey: Env.supabasePublishableKey,
+  );
+
+  await Get.putAsync(() => StorageService().init(), permanent: true);
+  await Get.putAsync(() => GoogleAuthService().init(), permanent: true);
+  Get.put(AuthService(), permanent: true);
+
+  runApp(const DompetSyncApp());
+}
+
+class DompetSyncApp extends StatelessWidget {
+  const DompetSyncApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      title: Env.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: Get.find<StorageService>().themeMode,
+      initialRoute: AppRoutes.splash,
+      getPages: AppPages.pages,
+      defaultTransition: Transition.cupertino,
+      locale: const Locale('id', 'ID'),
+      fallbackLocale: const Locale('en', 'US'),
+      supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    );
+  }
+}
