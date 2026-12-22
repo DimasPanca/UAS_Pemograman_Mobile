@@ -87,6 +87,11 @@ create trigger transactions_set_updated_at
 alter table public.categories enable row level security;
 alter table public.transactions enable row level security;
 
+-- Akun yang sudah login boleh memakai tabel ini lewat REST API. Baris yang
+-- terlihat tetap dibatasi policy di bawah. Pengunjung tanpa login ditolak.
+grant select, insert, update, delete
+  on public.categories, public.transactions to authenticated;
+
 drop policy if exists "categories_select_own" on public.categories;
 drop policy if exists "categories_insert_own" on public.categories;
 drop policy if exists "categories_update_own" on public.categories;
