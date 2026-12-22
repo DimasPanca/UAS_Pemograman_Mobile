@@ -14,7 +14,8 @@ Mahasiswa dan pekerja yang memakai myBCA untuk pembayaran harian dan ingin tahu 
 | State management, routing, DI | GetX (controller, binding, route) |
 | Backend REST API dan Auth | Supabase (PostgreSQL + Row Level Security) |
 | Login | Email dan kata sandi, Google Sign-In |
-| Penyimpanan lokal | SharedPreferences (preferensi dan sesi) |
+| Penyimpanan lokal | SQLite (data offline) dan SharedPreferences (preferensi dan sesi) |
+| Ekspor | CSV yang bisa dibuka di Excel atau Google Sheets |
 
 ## Struktur folder
 ```
@@ -23,7 +24,9 @@ lib/
   app/
     core/        konfigurasi, tema, utilitas, widget umum
     data/
-      services/  akses Supabase, Google, penyimpanan lokal
+      models/        model data (kategori, transaksi)
+      repositories/  sumber data offline-first (SQLite + Supabase)
+      services/      akses Supabase, Google, penyimpanan lokal, sinkronisasi
     modules/     satu folder per fitur
       <fitur>/
         bindings/     registrasi dependency (GetX Bindings)
@@ -58,5 +61,13 @@ Logika bisnis ada di `controllers` dan `services`. Folder `views` hanya berisi w
 
 ## Progres
 - [x] Fase 1: fondasi, autentikasi, profil
-- [ ] Fase 2: transaksi dan kategori
+- [x] Fase 2: transaksi dan kategori
+
+## Fitur yang sudah ada
+- Login email dan Google, sesi tetap tersimpan setelah aplikasi ditutup
+- CRUD transaksi lengkap (tambah, lihat detail, ubah, hapus)
+- CRUD kategori dengan pilihan ikon dan warna, kategori bawaan otomatis dibuat
+- Filter transaksi per bulan, jenis, dan pencarian
+- Offline-first: data tersimpan di SQLite, perubahan saat offline dikirim ulang otomatis
+- Ekspor transaksi ke CSV lalu bagikan
 - [ ] Fase 3: impor Gmail BCA, visualisasi, notifikasi
