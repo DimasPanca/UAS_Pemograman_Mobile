@@ -10,4 +10,5 @@ abstract class AppRoutes {
   static const transactionForm = '/transactions/form';
   static const transactionDetail = '/transactions/detail';
   static const categories = '/categories';
+  static const gmailSync = '/gmail-sync';
 }

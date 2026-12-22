@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../home/views/home_view.dart';
 import '../../profile/views/profile_view.dart';
+import '../../statistics/views/statistics_view.dart';
 import '../../transactions/views/transactions_view.dart';
 import '../controllers/shell_controller.dart';
 
@@ -12,6 +13,7 @@ class ShellView extends GetView<ShellController> {
   static const _pages = <Widget>[
     HomeView(),
     TransactionsView(),
+    StatisticsView(),
     ProfileView(),
   ];
 
@@ -25,6 +27,11 @@ class ShellView extends GetView<ShellController> {
       icon: Icon(Icons.receipt_long_outlined),
       selectedIcon: Icon(Icons.receipt_long_rounded),
       label: 'Transaksi',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.insights_outlined),
+      selectedIcon: Icon(Icons.insights_rounded),
+      label: 'Statistik',
     ),
     NavigationDestination(
       icon: Icon(Icons.person_outline_rounded),

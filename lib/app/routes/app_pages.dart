@@ -5,6 +5,8 @@ import '../modules/auth/views/login_view.dart';
 import '../modules/auth/views/register_view.dart';
 import '../modules/categories/bindings/categories_binding.dart';
 import '../modules/categories/views/categories_view.dart';
+import '../modules/gmail_sync/bindings/gmail_sync_binding.dart';
+import '../modules/gmail_sync/views/gmail_sync_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/shell/bindings/shell_binding.dart';
@@ -60,6 +62,11 @@ class AppPages {
       name: AppRoutes.categories,
       page: () => const CategoriesView(),
       binding: CategoriesBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.gmailSync,
+      page: () => const GmailSyncView(),
+      binding: GmailSyncBinding(),
     ),
   ];
 }

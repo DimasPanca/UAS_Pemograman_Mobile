@@ -9,8 +9,12 @@ import 'app/core/theme/app_theme.dart';
 import 'app/data/repositories/category_repository.dart';
 import 'app/data/repositories/transaction_repository.dart';
 import 'app/data/services/auth_service.dart';
+import 'app/data/services/bank_import_service.dart';
+import 'app/data/services/budget_watcher.dart';
+import 'app/data/services/gmail_service.dart';
 import 'app/data/services/google_auth_service.dart';
 import 'app/data/services/local_db_service.dart';
+import 'app/data/services/notification_service.dart';
 import 'app/data/services/storage_service.dart';
 import 'app/data/services/sync_service.dart';
 import 'app/routes/app_pages.dart';
@@ -34,6 +38,12 @@ Future<void> main() async {
   Get.put(CategoryRepository(), permanent: true);
   Get.put(TransactionRepository(), permanent: true);
   Get.put(SyncService(), permanent: true);
+
+  // Impor otomatis email BCA, notifikasi, dan pemantau anggaran
+  await Get.putAsync(() => NotificationService().init(), permanent: true);
+  Get.put(GmailService().init(), permanent: true);
+  Get.put(BankImportService(), permanent: true);
+  Get.put(BudgetWatcher(), permanent: true);
 
   runApp(const DompetSyncApp());
 }
