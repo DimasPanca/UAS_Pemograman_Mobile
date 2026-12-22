@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 /// supaya aplikasi tetap bisa dibuka dan dipakai tanpa koneksi.
 class LocalDbService extends GetxService {
   static const _dbName = 'dompet_sync.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
 
   late final Database db;
 
@@ -16,6 +16,7 @@ class LocalDbService extends GetxService {
       p.join(dir, _dbName),
       version: _dbVersion,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
     return this;
   }
@@ -29,7 +30,8 @@ class LocalDbService extends GetxService {
         type TEXT NOT NULL,
         icon TEXT NOT NULL,
         color TEXT NOT NULL,
-        monthly_limit REAL
+        monthly_limit REAL,
+        sync_status TEXT NOT NULL DEFAULT 'synced'
       )
     ''');
 
@@ -58,6 +60,14 @@ class LocalDbService extends GetxService {
     await db.execute(
       'CREATE INDEX idx_tx_reference ON transactions (user_id, reference_no)',
     );
+  }
+
+  Future<void> _onUpgrade(Database db, int from, int to) async {
+    if (from < 2) {
+      await db.execute(
+        "ALTER TABLE categories ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'synced'",
+      );
+    }
   }
 
   /// Dipanggil saat logout agar data akun sebelumnya tidak tertinggal.

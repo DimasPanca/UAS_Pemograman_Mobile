@@ -88,7 +88,7 @@ class ErrorMapper {
     if (e.code == '42501' || e.message.contains('row-level security')) {
       return 'Kamu tidak punya akses untuk data ini.';
     }
-    if (e.code == '42P01') {
+    if (e.code == '42P01' || e.code == 'PGRST205') {
       return 'Tabel database belum dibuat. Jalankan file SQL di folder supabase/migrations.';
     }
     return 'Server sedang bermasalah. Coba beberapa saat lagi.';

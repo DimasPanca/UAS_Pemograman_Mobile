@@ -58,6 +58,7 @@ class CategoryModel {
       };
 
   CategoryModel copyWith({
+    String? id,
     String? name,
     String? type,
     String? icon,
@@ -66,7 +67,7 @@ class CategoryModel {
     bool clearLimit = false,
   }) {
     return CategoryModel(
-      id: id,
+      id: id ?? this.id,
       userId: userId,
       name: name ?? this.name,
       type: type ?? this.type,

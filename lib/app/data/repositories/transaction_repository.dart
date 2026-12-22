@@ -140,6 +140,65 @@ class TransactionRepository extends GetxService {
     }
   }
 
+  /// Nomor referensi yang sudah tercatat, untuk mencegah impor ganda.
+  Set<String> referenceNumbers() => transactions
+      .map((t) => t.referenceNo)
+      .whereType<String>()
+      .toSet();
+
+  /// Simpan banyak transaksi sekaligus (hasil impor email).
+  /// Duplikat berdasarkan nomor referensi diabaikan oleh server.
+  Future<bool> importMany(List<TransactionModel> items) async {
+    if (items.isEmpty) return true;
+    final uid = _uid;
+    final now = DateTime.now();
+    final prepared = items
+        .map((t) => t.copyWith(
+              userId: uid,
+              updatedAt: now,
+              syncStatus: SyncStatus.pending,
+            ))
+        .toList();
+
+    await _db.transaction((txn) async {
+      for (final t in prepared) {
+        await txn.insert(
+          _table,
+          t.toLocalMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+    final list = [...transactions, ...prepared]
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    transactions.assignAll(list);
+
+    try {
+      await _client.from(_table).upsert(
+            prepared.map((t) => t.toRemoteMap()).toList(),
+            onConflict: 'user_id,reference_no',
+            ignoreDuplicates: true,
+          );
+      await _db.update(
+        _table,
+        {'sync_status': SyncStatus.synced},
+        where: 'id IN (${List.filled(prepared.length, '?').join(',')})',
+        whereArgs: prepared.map((t) => t.id).toList(),
+      );
+      final ids = prepared.map((t) => t.id).toSet();
+      final synced = transactions
+          .map((t) => ids.contains(t.id)
+              ? t.copyWith(syncStatus: SyncStatus.synced)
+              : t)
+          .toList();
+      transactions.assignAll(synced);
+      return true;
+    } catch (e) {
+      debugPrint('[TransactionRepository] impor tertunda: $e');
+      return false;
+    }
+  }
+
   TransactionModel? byId(String id) {
     for (final t in transactions) {
       if (t.id == id) return t;
