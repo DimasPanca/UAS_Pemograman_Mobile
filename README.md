@@ -16,6 +16,9 @@ Mahasiswa dan pekerja yang memakai myBCA untuk pembayaran harian dan ingin tahu 
 | Login | Email dan kata sandi, Google Sign-In |
 | Penyimpanan lokal | SQLite (data offline) dan SharedPreferences (preferensi dan sesi) |
 | Ekspor | CSV yang bisa dibuka di Excel atau Google Sheets |
+| Impor otomatis | Gmail API (read-only) + parser email myBCA |
+| Visualisasi | fl_chart (donut, batang, garis, radar) dan widget kustom (kalender heatmap, gauge) |
+| Fitur perangkat | Notifikasi lokal (flutter_local_notifications) |
 
 ## Struktur folder
 ```
@@ -26,7 +29,8 @@ lib/
     data/
       models/        model data (kategori, transaksi)
       repositories/  sumber data offline-first (SQLite + Supabase)
-      services/      akses Supabase, Google, penyimpanan lokal, sinkronisasi
+      parsers/       pembaca email notifikasi BCA
+      services/      Supabase, Google, Gmail, notifikasi, analitik, sinkronisasi
     modules/     satu folder per fitur
       <fitur>/
         bindings/     registrasi dependency (GetX Bindings)
@@ -70,4 +74,24 @@ Logika bisnis ada di `controllers` dan `services`. Folder `views` hanya berisi w
 - Filter transaksi per bulan, jenis, dan pencarian
 - Offline-first: data tersimpan di SQLite, perubahan saat offline dikirim ulang otomatis
 - Ekspor transaksi ke CSV lalu bagikan
-- [ ] Fase 3: impor Gmail BCA, visualisasi, notifikasi
+- Impor otomatis transaksi myBCA dari Gmail (QRIS, transfer BCA, virtual account), tanpa duplikat
+- Kategori otomatis berdasarkan merchant, dan belajar dari koreksi pengguna
+- Dashboard: saldo bulan ini dengan sparkline 14 hari, donut kategori, anggaran
+- Statistik: tren 6 sampai 12 bulan, laju pengeluaran vs bulan lalu, kalender heatmap, radar pola mingguan, merchant teratas, metode pembayaran, gauge kesehatan keuangan
+- Anggaran bulanan per kategori dengan notifikasi saat mencapai 80% dan 100%
+- Notifikasi transaksi baru dan pengingat harian
+
+## Cara kerja impor email BCA
+1. Pengguna menghubungkan Gmail (izin `gmail.readonly`).
+2. Aplikasi mencari email dari BCA yang berisi kata "myBCA" sejak sinkron terakhir.
+3. `BcaEmailParser` mengubah HTML email menjadi pasangan label dan nilai, lalu mengambil nominal, waktu (WIB), tujuan, dan nomor referensi.
+4. `AutoCategorizer` memilih kategori (misalnya Indomaret ke Belanja Harian, DANA ke Top-up E-Wallet).
+5. Transaksi disimpan ke SQLite dan Supabase. Nomor referensi unik mencegah email yang sama tercatat dua kali.
+6. Sinkronisasi berjalan otomatis setiap aplikasi dibuka, bisa juga ditarik manual.
+
+## Pengujian
+```
+flutter test
+```
+Termasuk pengujian parser dengan tiga contoh email asli myBCA, perhitungan statistik, model data, dan validasi form.
+- [x] Fase 3: impor Gmail BCA, visualisasi, notifikasi

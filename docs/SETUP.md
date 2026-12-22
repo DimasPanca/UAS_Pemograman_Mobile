@@ -79,3 +79,20 @@ flutter build apk --release --dart-define-from-file=dart_defines.json
 ```
 
 Login email dan semua fitur selain Google tetap berjalan walaupun `GOOGLE_WEB_CLIENT_ID` belum diisi.
+
+## 4. Notifikasi (sekali setelah fase 3)
+`flutter_local_notifications` membutuhkan core library desugaring. Jalankan sekali:
+```
+dart run tool/enable_desugaring.dart
+```
+Script ini menambahkan `isCoreLibraryDesugaringEnabled = true` dan dependency `desugar_jdk_libs` ke `android/app/build.gradle.kts`.
+
+## 5. Ikon aplikasi (opsional)
+```
+dart run flutter_launcher_icons
+```
+
+## 6. Uji impor Gmail
+1. Login di aplikasi, buka **Profil > Sinkronisasi Gmail BCA** atau kartu di beranda.
+2. Ketuk **Hubungkan Gmail**, pilih akun yang menerima email myBCA, izinkan akses.
+3. Transaksi 60 hari terakhir langsung muncul di tab Transaksi dengan ikon amplop kecil.
