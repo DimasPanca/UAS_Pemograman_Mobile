@@ -6,4 +6,8 @@ abstract class AppRoutes {
   static const login = '/login';
   static const register = '/register';
   static const shell = '/shell';
+
+  static const transactionForm = '/transactions/form';
+  static const transactionDetail = '/transactions/detail';
+  static const categories = '/categories';
 }

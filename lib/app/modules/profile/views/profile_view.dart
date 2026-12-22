@@ -40,6 +40,19 @@ class ProfileView extends GetView<ProfileController> {
           ),
           const SizedBox(height: 16),
           SettingsSection(
+            title: 'Data',
+            children: [
+              SettingsTile(
+                icon: Icons.category_rounded,
+                color: AppColors.violet,
+                title: 'Kelola kategori',
+                subtitle: 'Tambah, ubah, atau hapus kategori',
+                onTap: controller.openCategories,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SettingsSection(
             title: 'Tampilan',
             children: [
               Padding(

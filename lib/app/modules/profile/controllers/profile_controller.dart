@@ -6,16 +6,20 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/storage_service.dart';
+import '../../../data/services/sync_service.dart';
 import '../../../routes/app_routes.dart';
 
 class ProfileController extends GetxController {
   final _auth = Get.find<AuthService>();
   final _storage = Get.find<StorageService>();
+  final _sync = Get.find<SyncService>();
 
   late final themeMode = _storage.themeMode.obs;
   final isSigningOut = false.obs;
 
   AuthService get auth => _auth;
+
+  void openCategories() => Get.toNamed(AppRoutes.categories);
 
   Future<void> changeTheme(ThemeMode mode) async {
     themeMode.value = mode;
@@ -98,6 +102,7 @@ class ProfileController extends GetxController {
     isSigningOut.value = true;
     try {
       await _auth.signOut();
+      await _sync.clearLocalData();
       Get.offAllNamed(AppRoutes.login);
     } catch (e) {
       AppSnackbar.error(ErrorMapper.message(e));
