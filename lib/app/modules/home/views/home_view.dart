@@ -3,6 +3,10 @@ import 'package:get/get.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/charts/budget_progress_list.dart';
+import '../../../core/widgets/charts/category_donut_chart.dart';
+import '../../../core/widgets/charts/chart_card.dart';
+import '../../../core/widgets/charts/sparkline.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/transaction_tile.dart';
 import '../../../core/widgets/user_avatar.dart';
@@ -38,31 +42,87 @@ class HomeView extends GetView<HomeController> {
                 balance: controller.balance,
                 income: controller.income,
                 expense: controller.expense,
+                sparkline: controller.last14Days,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Obx(
+              () => _GmailStatusCard(
+                connected: controller.gmail.isConnected,
+                email: controller.gmail.connectedEmail.value,
+                lastSync: controller.gmail.lastSync.value,
+                running: controller.importer.isRunning.value,
+                countThisMonth: controller.gmailCountThisMonth,
+                onTap: controller.openGmailSync,
               ),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.south_west_rounded,
-                    label: 'Pemasukan',
-                    color: AppColors.income,
-                    onTap: controller.addIncome,
-                  ),
+                _QuickAction(
+                  icon: Icons.south_west_rounded,
+                  label: 'Masuk',
+                  color: AppColors.income,
+                  onTap: controller.addIncome,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.north_east_rounded,
-                    label: 'Pengeluaran',
-                    color: AppColors.expense,
-                    onTap: controller.addExpense,
-                  ),
+                _QuickAction(
+                  icon: Icons.north_east_rounded,
+                  label: 'Keluar',
+                  color: AppColors.expense,
+                  onTap: controller.addExpense,
+                ),
+                _QuickAction(
+                  icon: Icons.insights_rounded,
+                  label: 'Statistik',
+                  color: AppColors.secondary,
+                  onTap: controller.openStatistics,
+                ),
+                _QuickAction(
+                  icon: Icons.savings_rounded,
+                  label: 'Anggaran',
+                  color: AppColors.violet,
+                  onTap: controller.openCategories,
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            Obx(() {
+              final slices = controller.categorySlices;
+              if (slices.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: ChartCard(
+                  title: 'Pengeluaran bulan ini',
+                  subtitle:
+                      'Rata-rata ${Fmt.currency(controller.averageDaily)} per hari',
+                  icon: Icons.donut_large_rounded,
+                  trailing: TextButton(
+                    onPressed: controller.openStatistics,
+                    child: const Text('Detail'),
+                  ),
+                  child: CategoryDonutChart(slices: slices, maxLegend: 4),
+                ),
+              );
+            }),
+            Obx(() {
+              final budgets = controller.budgets;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: ChartCard(
+                  title: 'Anggaran bulan ini',
+                  subtitle: budgets.isEmpty
+                      ? 'Belum ada batas pengeluaran'
+                      : '${budgets.where((b) => b.isOver).length} kategori melewati batas',
+                  icon: Icons.savings_rounded,
+                  child: budgets.isEmpty
+                      ? _BudgetCta(onTap: controller.openCategories)
+                      : BudgetProgressList(
+                          items: budgets.take(4).toList(),
+                          onTap: controller.openCategories,
+                        ),
+                ),
+              );
+            }),
             Row(
               children: [
                 Expanded(
@@ -89,7 +149,8 @@ class HomeView extends GetView<HomeController> {
                     compact: true,
                     icon: Icons.receipt_long_rounded,
                     title: 'Belum ada transaksi',
-                    message: 'Catat pemasukan atau pengeluaran pertamamu.',
+                    message:
+                        'Hubungkan Gmail atau catat transaksi pertamamu secara manual.',
                     actionLabel: 'Catat sekarang',
                     onAction: controller.addExpense,
                   ),
@@ -161,19 +222,21 @@ class _BalanceCard extends StatelessWidget {
     required this.balance,
     required this.income,
     required this.expense,
+    required this.sparkline,
   });
 
   final double balance;
   final double income;
   final double expense;
+  final List<double> sparkline;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.30),
@@ -185,11 +248,28 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Sisa uang ${Fmt.monthYear(DateTime.now())}',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Sisa uang ${Fmt.monthYear(DateTime.now())}',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  '14 hari',
+                  style: TextStyle(color: Colors.white, fontSize: 11),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -201,7 +281,9 @@ class _BalanceCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 8),
+          Sparkline(values: sparkline, height: 52),
+          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -279,6 +361,98 @@ class _Flow extends StatelessWidget {
   }
 }
 
+class _GmailStatusCard extends StatelessWidget {
+  const _GmailStatusCard({
+    required this.connected,
+    required this.email,
+    required this.lastSync,
+    required this.running,
+    required this.countThisMonth,
+    required this.onTap,
+  });
+
+  final bool connected;
+  final String? email;
+  final DateTime? lastSync;
+  final bool running;
+  final int countThisMonth;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = connected ? AppColors.income : AppColors.primary;
+    final title = connected
+        ? (running ? 'Membaca email BCA...' : 'Impor otomatis aktif')
+        : 'Catat otomatis dari email BCA';
+    final subtitle = connected
+        ? '$countThisMonth transaksi bulan ini dari email. '
+            '${lastSync == null ? '' : 'Sinkron ${Fmt.time(lastSync!)}'}'
+        : 'Hubungkan Gmail agar transfer dan QRIS tercatat sendiri.';
+
+    return Material(
+      color: Theme.of(context).cardColor,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: running
+                    ? Padding(
+                        padding: const EdgeInsets.all(13),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: color,
+                        ),
+                      )
+                    : Icon(
+                        connected
+                            ? Icons.mark_email_read_rounded
+                            : Icons.forward_to_inbox_rounded,
+                        color: color,
+                      ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Theme.of(context).hintColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                connected ? Icons.chevron_right_rounded : Icons.link_rounded,
+                color: Theme.of(context).hintColor,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
     required this.icon,
@@ -294,30 +468,65 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(16),
+    return Expanded(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
-          child: Row(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 54,
+                height: 54,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(icon, color: color, size: 18),
+                child: Icon(icon, color: color),
               ),
-              const SizedBox(width: 10),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BudgetCta extends StatelessWidget {
+  const _BudgetCta({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Pasang batas belanja per kategori supaya kamu dapat peringatan sebelum kebablasan.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).hintColor,
+              height: 1.4,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        FilledButton.tonal(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
+          child: const Text('Atur'),
+        ),
+      ],
     );
   }
 }
