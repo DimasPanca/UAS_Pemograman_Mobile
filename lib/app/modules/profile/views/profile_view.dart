@@ -42,12 +42,35 @@ class ProfileView extends GetView<ProfileController> {
           SettingsSection(
             title: 'Data',
             children: [
+              Obx(
+                () => SettingsTile(
+                  icon: Icons.mark_email_read_rounded,
+                  color: AppColors.expense,
+                  title: 'Sinkronisasi Gmail BCA',
+                  subtitle: controller.gmail.isConnected
+                      ? 'Terhubung: ${controller.gmail.connectedEmail.value}'
+                      : 'Belum terhubung',
+                  onTap: controller.openGmailSync,
+                ),
+              ),
               SettingsTile(
                 icon: Icons.category_rounded,
                 color: AppColors.violet,
-                title: 'Kelola kategori',
-                subtitle: 'Tambah, ubah, atau hapus kategori',
+                title: 'Kategori dan anggaran',
+                subtitle: 'Atur kategori dan batas belanja bulanan',
                 onTap: controller.openCategories,
+              ),
+              Obx(
+                () => SettingsTile(
+                  icon: Icons.notifications_active_rounded,
+                  color: AppColors.warning,
+                  title: 'Pengingat harian',
+                  subtitle: 'Ingatkan untuk mencatat transaksi tunai',
+                  trailing: Switch(
+                    value: controller.reminderEnabled.value,
+                    onChanged: controller.toggleReminder,
+                  ),
+                ),
               ),
             ],
           ),

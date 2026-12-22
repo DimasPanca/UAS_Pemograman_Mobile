@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/category_icons.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/input_formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../data/models/category_model.dart';
 
@@ -13,12 +14,16 @@ class CategoryFormResult {
     required this.type,
     required this.icon,
     required this.color,
+    this.monthlyLimit,
   });
 
   final String name;
   final String type;
   final String icon;
   final String color;
+
+  /// Batas belanja per bulan, null jika tidak dibatasi.
+  final double? monthlyLimit;
 }
 
 /// Bottom sheet untuk tambah atau ubah kategori.
@@ -38,12 +43,18 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
   final _formKey = GlobalKey<FormState>();
   late final _nameController =
       TextEditingController(text: widget.initial?.name ?? '');
+  late final _limitController = TextEditingController(
+    text: widget.initial?.monthlyLimit == null
+        ? ''
+        : ThousandsFormatter.format(widget.initial!.monthlyLimit!),
+  );
   late String _icon = widget.initial?.icon ?? 'category';
   late String _color = widget.initial?.color ?? CategoryIcons.colors.first;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _limitController.dispose();
     super.dispose();
   }
 
@@ -55,8 +66,14 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
         type: widget.type,
         icon: _icon,
         color: _color,
+        monthlyLimit: _parseLimit(),
       ),
     );
+  }
+
+  double? _parseLimit() {
+    final value = ThousandsFormatter.parse(_limitController.text);
+    return value <= 0 ? null : value;
   }
 
   @override
@@ -127,6 +144,20 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                   ),
                   validator: (v) => Validators.required(v, field: 'Nama'),
                 ),
+                if (widget.type == 'expense') ...[
+                  TextFormField(
+                    controller: _limitController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [ThousandsFormatter()],
+                    decoration: const InputDecoration(
+                      labelText: 'Anggaran per bulan (opsional)',
+                      hintText: 'Kosongkan jika tanpa batas',
+                      prefixText: 'Rp ',
+                      prefixIcon: Icon(Icons.savings_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 const SizedBox(height: 8),
                 const Text(
                   'Ikon',

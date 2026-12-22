@@ -49,6 +49,8 @@ class CategoriesController extends GetxController {
           name: form.name,
           icon: form.icon,
           color: form.color,
+          monthlyLimit: form.monthlyLimit,
+          clearLimit: form.monthlyLimit == null,
         ) ??
         CategoryModel(
           id: _repo.newId(),
@@ -57,6 +59,7 @@ class CategoriesController extends GetxController {
           type: form.type,
           icon: form.icon,
           color: form.color,
+          monthlyLimit: form.monthlyLimit,
         );
 
     isSaving.value = true;

@@ -8,6 +8,7 @@ import '../../../data/models/category_model.dart';
 import '../../../data/models/transaction_model.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../../data/services/auto_categorizer.dart';
 
 /// Form tambah dan ubah transaksi.
 /// Argumen route: id transaksi (String) untuk mode ubah, atau
@@ -134,6 +135,13 @@ class TransactionFormController extends GetxController {
     isSaving.value = true;
     try {
       final synced = await _txRepo.save(item);
+      // Pelajari koreksi kategori untuk transaksi hasil impor email.
+      if (base != null &&
+          base.isFromGmail &&
+          base.categoryId != item.categoryId &&
+          item.categoryId != null) {
+        await AutoCategorizer().learn(item.merchant, item.categoryId!);
+      }
       Get.back<bool>(result: true);
       if (synced) {
         AppSnackbar.success(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/state_views.dart';
 import '../controllers/categories_controller.dart';
 
@@ -10,7 +11,7 @@ class CategoriesView extends GetView<CategoriesController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Kategori')),
+      appBar: AppBar(title: const Text('Kategori dan anggaran')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: controller.openForm,
         icon: const Icon(Icons.add_rounded),
@@ -82,7 +83,11 @@ class CategoriesView extends GetView<CategoriesController> {
                         c.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
-                      subtitle: Text('$used transaksi'),
+                      subtitle: Text(
+                        c.hasLimit
+                            ? '$used transaksi • Anggaran ${Fmt.currency(c.monthlyLimit!)}/bln'
+                            : '$used transaksi',
+                      ),
                       trailing: IconButton(
                         tooltip: 'Hapus',
                         onPressed: () => controller.confirmDelete(c),
